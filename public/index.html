@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dominó Cubano</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════ SCREEN: MENU ══════════════ -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu-bg">
+      <div class="wood-grain"></div>
+    </div>
+    <div class="menu-content">
+      <div class="logo-area">
+        <div class="logo-tile">
+          <span class="logo-dot"></span>
+          <div class="logo-divider"></div>
+          <span class="logo-dot-group">
+            <span class="logo-dot"></span>
+            <span class="logo-dot"></span>
+          </span>
+        </div>
+        <div class="logo-text">
+          <h1>Dominó</h1>
+          <span class="subtitle">Cubano Online</span>
+        </div>
+        <div class="logo-tile flip">
+          <span class="logo-dot-group three">
+            <span class="logo-dot"></span>
+            <span class="logo-dot"></span>
+            <span class="logo-dot"></span>
+          </span>
+          <div class="logo-divider"></div>
+          <span class="logo-dot-group four">
+            <span class="logo-dot"></span>
+            <span class="logo-dot"></span>
+            <span class="logo-dot"></span>
+            <span class="logo-dot"></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="menu-buttons">
+        <button class="btn btn-primary" id="btn-create">
+          <span class="btn-icon">✦</span> Crear Sala
+        </button>
+        <button class="btn btn-secondary" id="btn-join-open">
+          <span class="btn-icon">⬡</span> Unirse a Sala
+        </button>
+        <button class="btn btn-ghost" id="btn-rules-open">
+          <span class="btn-icon">◈</span> Reglas
+        </button>
+      </div>
+
+      <p class="version-tag">v1.0 · 2 jugadores · Hasta 100 puntos</p>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: NAME INPUT ══════════════ -->
+  <div id="screen-name" class="screen">
+    <div class="modal-screen">
+      <button class="btn-back" id="btn-back-name">← Volver</button>
+      <h2 class="modal-title" id="name-title">Crear Sala</h2>
+      <p class="modal-sub">¿Cómo te llamas?</p>
+      <input type="text" id="input-name" class="input-field" placeholder="Tu nombre..." maxlength="20" autocomplete="off" />
+      <button class="btn btn-primary wide" id="btn-name-confirm">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: JOIN (enter code) ══════════════ -->
+  <div id="screen-join" class="screen">
+    <div class="modal-screen">
+      <button class="btn-back" id="btn-back-join">← Volver</button>
+      <h2 class="modal-title">Unirse a Sala</h2>
+      <p class="modal-sub">Código de la sala:</p>
+      <input type="text" id="input-code" class="input-field code-input" placeholder="ABCDE" maxlength="6"
+             autocomplete="off" autocapitalize="characters" />
+      <p class="modal-sub" style="margin-top:1.5rem;">Tu nombre:</p>
+      <input type="text" id="input-join-name" class="input-field" placeholder="Tu nombre..." maxlength="20" autocomplete="off" />
+      <button class="btn btn-primary wide" id="btn-join-confirm">Unirse →</button>
+      <p class="error-msg hidden" id="join-error"></p>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: LOBBY ══════════════ -->
+  <div id="screen-lobby" class="screen">
+    <div class="modal-screen">
+      <h2 class="modal-title">Sala Creada</h2>
+      <p class="modal-sub">Comparte este código con tu oponente:</p>
+      <div class="room-code-display" id="lobby-code">—</div>
+      <button class="btn btn-secondary wide" id="btn-copy-code">📋 Copiar Código</button>
+      <div class="waiting-indicator">
+        <div class="spinner"></div>
+        <span>Esperando oponente…</span>
+      </div>
+      <button class="btn btn-ghost wide" id="btn-cancel-lobby">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: GAME ══════════════ -->
+  <div id="screen-game" class="screen">
+
+    <!-- Top bar -->
+    <div class="game-topbar">
+      <div class="player-info opponent-info" id="info-p2">
+        <span class="player-label" id="name-p2">Oponente</span>
+        <div class="tile-count" id="tiles-p2">
+          <span class="tile-icon-sm">🁣</span>
+          <span id="count-p2">7</span>
+        </div>
+        <div class="score-badge" id="score-p2">0 pts</div>
+      </div>
+
+      <div class="game-center-info">
+        <div class="pool-display">
+          <span class="pool-label">Pozo</span>
+          <span class="pool-count" id="pool-count">14</span>
+        </div>
+        <div class="meta-display">Meta: <strong id="meta-pts">100</strong></div>
+      </div>
+
+      <div class="player-info my-info" id="info-p1">
+        <div class="score-badge my-score" id="score-p1">0 pts</div>
+        <span class="player-label" id="name-p1">Tú</span>
+        <div class="tile-count my-count">
+          <span id="count-p1">7</span>
+          <span class="tile-icon-sm">🁣</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Opponent hand (face down) -->
+    <div class="hand-zone opponent-zone" id="opponent-hand"></div>
+
+    <!-- Turn indicator -->
+    <div class="turn-bar" id="turn-bar">
+      <div class="turn-text" id="turn-text">Esperando…</div>
+      <!-- Timer bar hidden: players have unlimited time -->
+    </div>
+
+    <!-- Game table (board) -->
+    <div class="table-wrapper">
+      <div class="table-felt" id="game-table">
+        <div class="table-empty-hint" id="table-empty">La mesa está vacía</div>
+      </div>
+    </div>
+
+    <!-- Action bar -->
+    <div class="action-bar" id="action-bar">
+      <button class="btn btn-draw hidden" id="btn-draw">🎲 Robar del Pozo</button>
+      <button class="btn btn-pass hidden" id="btn-pass">⏭ Pasar Turno</button>
+      <div class="action-msg" id="action-msg"></div>
+    </div>
+
+    <!-- My hand -->
+    <div class="hand-zone my-zone" id="my-hand"></div>
+
+    <!-- Side selector overlay -->
+    <div class="side-selector hidden" id="side-selector">
+      <div class="side-selector-inner">
+        <p>¿Dónde colocar la ficha?</p>
+        <div class="side-btns">
+          <button class="btn btn-side" id="btn-izq">◀ Izquierda</button>
+          <button class="btn btn-side" id="btn-der">Derecha ▶</button>
+        </div>
+        <button class="btn btn-ghost" id="btn-cancel-side">Cancelar</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════ OVERLAY: ROUND END ══════════════ -->
+  <div id="overlay-round" class="overlay hidden">
+    <div class="overlay-card">
+      <div class="overlay-emoji" id="round-emoji">🎯</div>
+      <h2 class="overlay-title" id="round-title">Ronda Terminada</h2>
+      <p class="overlay-msg" id="round-msg"></p>
+      <div class="score-reveal" id="round-scores"></div>
+      <div class="revealed-hands hidden" id="round-hands"></div>
+      <button class="btn btn-primary wide" id="btn-next-round">Siguiente Ronda →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ OVERLAY: GAME OVER ══════════════ -->
+  <div id="overlay-gameover" class="overlay hidden">
+    <div class="overlay-card confetti-card">
+      <div class="overlay-emoji" id="go-emoji">🏆</div>
+      <h2 class="overlay-title" id="go-title">¡Partida Terminada!</h2>
+      <p class="overlay-msg" id="go-msg"></p>
+      <div class="score-reveal" id="go-scores"></div>
+      <div class="overlay-actions">
+        <button class="btn btn-primary" id="btn-rematch">🔄 Revancha</button>
+        <button class="btn btn-ghost" id="btn-menu-go">Menú</button>
+      </div>
+      <p class="rematch-status hidden" id="rematch-status">Esperando al oponente…</p>
+    </div>
+  </div>
+
+  <!-- ══════════════ OVERLAY: RULES ══════════════ -->
+  <div id="overlay-rules" class="overlay hidden">
+    <div class="overlay-card rules-card">
+      <h2 class="overlay-title">Reglas del Juego</h2>
+      <div class="rules-content">
+        <h3>Objetivo</h3>
+        <p>Llegar primero a <strong>100 puntos</strong> acumulados a lo largo de varias rondas.</p>
+
+        <h3>Inicio de ronda</h3>
+        <p>Cada jugador recibe <strong>7 fichas</strong>. Las <strong>14 restantes</strong> forman el pozo. El jugador con el <strong>doble más alto</strong> (o la ficha de mayor suma) empieza.</p>
+
+        <h3>Turnos</h3>
+        <p>En tu turno, coloca una ficha que coincida con algún extremo de la mesa. Si no puedes, <strong>roba del pozo</strong>. Si la ficha robada sirve, puedes jugarla al instante. Si no, <strong>pasa turno</strong>.</p>
+
+        <h3>Fin de ronda</h3>
+        <p><strong>Cierre:</strong> Un jugador se queda sin fichas. Gana y suma los puntos en la mano del oponente.<br>
+        <strong>Tranca:</strong> Nadie puede jugar y el pozo está vacío. Gana quien tenga menos puntos en mano; suma la diferencia.</p>
+
+        <h3>Capicúa</h3>
+        <p>Si al cerrar ambos extremos de la mesa tienen el mismo número, es <strong>¡Capicúa!</strong> (solo es visual, los puntos se cuentan igual).</p>
+      </div>
+      <button class="btn btn-primary wide" id="btn-rules-close">Entendido ✓</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ OVERLAY: DISCONNECTED ══════════════ -->
+  <div id="overlay-disconnect" class="overlay hidden">
+    <div class="overlay-card">
+      <div class="overlay-emoji">📡</div>
+      <h2 class="overlay-title" id="dc-title">Oponente desconectado</h2>
+      <p class="overlay-msg" id="dc-msg">Esperando reconexión…</p>
+      <div class="countdown-display" id="dc-countdown"></div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js" type="module"></script>
+</body>
+</html>
